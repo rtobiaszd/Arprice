@@ -18,6 +18,9 @@ data class PriceRecordWithDetails(
     val storeId: Long,
     val storeName: String,
     val storeGeohash: String,
+    val storeAddress: String?,
+    val storePlaceId: String?,
+    val storeIsAutoMatched: Boolean,
     val price: Double,
     val unitPrice: Double,
     val promoType: String,
@@ -42,6 +45,9 @@ interface PriceRecordDao {
             s.id AS storeId,
             s.name AS storeName,
             s.geohash AS storeGeohash,
+            s.address AS storeAddress,
+            s.googlePlaceId AS storePlaceId,
+            s.isAutoMatched AS storeIsAutoMatched,
             pr.price AS price,
             pr.unitPrice AS unitPrice,
             pr.promoType AS promoType,
@@ -70,6 +76,9 @@ interface PriceRecordDao {
             s.id AS storeId,
             s.name AS storeName,
             s.geohash AS storeGeohash,
+            s.address AS storeAddress,
+            s.googlePlaceId AS storePlaceId,
+            s.isAutoMatched AS storeIsAutoMatched,
             pr.price AS price,
             pr.unitPrice AS unitPrice,
             pr.promoType AS promoType,
@@ -102,6 +111,22 @@ interface PriceRecordDao {
         standardUnit: String,
         sinceTimestamp: Long
     ): List<PriceRecordEntity>
+
+    @Query(
+        """
+        SELECT pr.* FROM price_records pr
+        WHERE pr.productId = :productId
+          AND pr.storeId = :storeId
+          AND pr.timestamp >= :sinceTimestamp
+        ORDER BY pr.timestamp DESC
+        LIMIT 1
+        """
+    )
+    suspend fun getRecentAtStoreId(
+        productId: Long,
+        storeId: Long,
+        sinceTimestamp: Long
+    ): PriceRecordEntity?
 
     @Query(
         """
@@ -147,6 +172,9 @@ interface PriceRecordDao {
             s.id AS storeId,
             s.name AS storeName,
             s.geohash AS storeGeohash,
+            s.address AS storeAddress,
+            s.googlePlaceId AS storePlaceId,
+            s.isAutoMatched AS storeIsAutoMatched,
             pr.price AS price,
             pr.unitPrice AS unitPrice,
             pr.promoType AS promoType,

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.preferences.GuardrailsConfig
 import com.example.data.preferences.GuardrailsPreferences
 import com.example.data.repository.PriceTrackerRepository
+import com.example.data.repository.ResolvedStoreStatus
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -13,7 +14,8 @@ import kotlinx.coroutines.launch
 
 data class RulesUiState(
     val config: GuardrailsConfig = GuardrailsConfig(),
-    val pendingSyncCount: Int = 0
+    val pendingSyncCount: Int = 0,
+    val storeStatus: ResolvedStoreStatus = ResolvedStoreStatus()
 )
 
 class RulesViewModel(
@@ -23,14 +25,25 @@ class RulesViewModel(
 
     val uiState: StateFlow<RulesUiState> = combine(
         preferences.configFlow,
-        repository.pendingSyncCount
-    ) { config, pending ->
-        RulesUiState(config = config, pendingSyncCount = pending)
+        repository.pendingSyncCount,
+        repository.resolvedStoreStatus
+    ) { config, pending, storeStatus ->
+        RulesUiState(
+            config = config,
+            pendingSyncCount = pending,
+            storeStatus = storeStatus
+        )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = RulesUiState()
     )
+
+    fun detectStoreFromGps() {
+        viewModelScope.launch {
+            repository.resolveAndSyncCurrentStore(forceRefresh = true)
+        }
+    }
 
     fun updateMaxBudget(budget: Double) {
         viewModelScope.launch {

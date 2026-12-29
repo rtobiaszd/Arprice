@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -171,6 +172,51 @@ fun PriceRadarScreen(
                 )
             }
 
+            if (uiState.stores.isNotEmpty()) {
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    items(uiState.stores, key = { it.id }) { store ->
+                        Surface(
+                            color = if (store.isAutoMatched) BestValueContainer else LightSurface,
+                            shape = RoundedCornerShape(50),
+                            border = BorderStroke(
+                                1.dp,
+                                if (store.isAutoMatched) BestValueEmerald.copy(alpha = 0.4f) else LightHairline
+                            )
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Storefront,
+                                    contentDescription = null,
+                                    tint = if (store.isAutoMatched) BestValueOnText else InkSecondary,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    text = store.name,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = if (store.isAutoMatched) BestValueOnText else InkPrimary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                if (store.isAutoMatched) {
+                                    Text(
+                                        text = "Maps",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = BestValueEmerald
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             if (uiState.products.isEmpty()) {
                 RadarEmptyState(modifier = Modifier.fillMaxWidth())
             } else {
@@ -202,7 +248,7 @@ fun PriceRadarScreen(
 private fun SelectedProductChartCard(selected: ProductSummary) {
     val unit = NormalizedUnit.fromRaw(selected.standardUnit)
     val byStore = selected.history
-        .groupBy { it.storeGeohash }
+        .groupBy { it.storeId }
         .mapValues { (_, list) -> list.maxByOrNull { it.timestamp } }
         .values
         .filterNotNull()
@@ -262,7 +308,7 @@ private fun SelectedProductChartCard(selected: ProductSummary) {
             if (byStore.isNotEmpty()) {
                 HorizontalDivider(thickness = 0.5.dp, color = LightHairline)
                 Text(
-                    text = "Mercados próximos",
+                    text = "Comércios vinculados",
                     style = MaterialTheme.typography.labelMedium,
                     color = InkSecondary
                 )
@@ -283,14 +329,45 @@ private fun SelectedProductChartCard(selected: ProductSummary) {
                                 tint = if (idx == 0) BestValueEmerald else InkSecondary,
                                 modifier = Modifier.size(16.dp)
                             )
-                            Text(
-                                text = rec.storeName,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = InkPrimary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        text = rec.storeName,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = InkPrimary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false)
+                                    )
+                                    if (rec.storeIsAutoMatched) {
+                                        Surface(
+                                            color = BestValueContainer,
+                                            shape = RoundedCornerShape(50)
+                                        ) {
+                                            Text(
+                                                text = "Maps",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = BestValueOnText,
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                                if (!rec.storeAddress.isNullOrBlank()) {
+                                    Text(
+                                        text = rec.storeAddress,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = InkSecondary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
                         }
+                        Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "${BrlFormatter.formatUnitPrice(rec.unitPrice, unit)} • ${
                                 BrlFormatter.formatShortDate(rec.timestamp)

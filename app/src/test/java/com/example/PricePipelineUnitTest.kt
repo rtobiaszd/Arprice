@@ -1,6 +1,8 @@
 package com.example
 
+import com.example.data.location.GeoMath
 import com.example.data.location.GeohashEncoder
+import com.example.data.location.GoogleMapsStoreMatcher
 import com.example.data.preferences.GuardrailsConfig
 import com.example.domain.calculator.GuardrailCheckResult
 import com.example.domain.calculator.PriceGuardrails
@@ -180,5 +182,42 @@ class PricePipelineUnitTest {
         assertEquals("SUPERMERCADO CENTRAL", result.storeName)
         assertEquals(2, result.items.size)
         assertEquals(57.24, result.totalAmount, 0.01)
+    }
+
+    @Test
+    fun `google maps store matcher parses places json and selects closest retail commerce`() {
+        val sampleJson = """
+            {
+              "places": [
+                {
+                  "id": "place_far",
+                  "displayName": { "text": "Loja Genérica" },
+                  "formattedAddress": "Rua B, 200",
+                  "location": { "latitude": -23.5515, "longitude": -46.6333 },
+                  "primaryType": "store",
+                  "types": ["store"]
+                },
+                {
+                  "id": "place_supermarket",
+                  "displayName": { "text": "Pão de Açúcar Jardins" },
+                  "formattedAddress": "Av. Paulista, 1000",
+                  "location": { "latitude": -23.5506, "longitude": -46.6334 },
+                  "primaryType": "supermarket",
+                  "types": ["supermarket", "grocery_store"]
+                }
+              ]
+            }
+        """.trimIndent()
+
+        val matcher = GoogleMapsStoreMatcher(apiKeyProvider = { "test_key" })
+        val matched = matcher.parseNearbyPlacesJson(sampleJson, -23.5505, -46.6333)
+        assertNotNull(matched)
+        requireNotNull(matched)
+        assertEquals("place_supermarket", matched.placeId)
+        assertEquals("Pão de Açúcar Jardins", matched.name)
+        assertEquals("Supermercado", matched.category)
+        assertEquals("Av. Paulista, 1000", matched.address)
+        assertTrue(matched.distanceMeters < 25.0)
+        assertTrue(GeoMath.haversineMeters(-23.5505, -46.6333, -23.5515, -46.6333) > 90.0)
     }
 }

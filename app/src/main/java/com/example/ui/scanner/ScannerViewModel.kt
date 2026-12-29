@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.preferences.GuardrailsConfig
 import com.example.data.repository.PriceTrackerRepository
+import com.example.data.repository.ResolvedStoreStatus
 import com.example.data.repository.TagPipelineInput
 import com.example.domain.model.BrlFormatter
 import com.example.domain.model.CartItem
@@ -27,6 +28,7 @@ data class ScannerUiState(
     val cartTotalBrl: Double = 0.0,
     val maxBudgetBrl: Double = 350.0,
     val activeStoreName: String = "Mercado Local",
+    val storeStatus: ResolvedStoreStatus = ResolvedStoreStatus(),
     val engineName: String = "",
     val pendingConfirmationTag: EvaluatedShelfItem? = null,
     val detectedQrUrl: String? = null,
@@ -51,32 +53,65 @@ class ScannerViewModel(
     private val configFlow: StateFlow<GuardrailsConfig> = repository.guardrailsConfig
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), GuardrailsConfig())
 
+    init {
+        refreshGpsStore(forceRefresh = false, showFeedbackBanner = false)
+    }
+
     val uiState: StateFlow<ScannerUiState> = combine(
         _scanMode,
         _visibleTags,
         _cartItems,
         configFlow,
-        combine(_pendingConfirmationTag, _detectedQrUrl, _statusBanner) { pending, qr, banner ->
-            Triple(pending, qr, banner)
+        combine(
+            _pendingConfirmationTag,
+            _detectedQrUrl,
+            _statusBanner,
+            repository.resolvedStoreStatus
+        ) { pending, qr, banner, storeStatus ->
+            ScannerExtras(pending, qr, banner, storeStatus)
         }
     ) { mode, tags, cart, config, extras ->
+        val resolvedName = if (extras.storeStatus.isGoogleMapsMatched || extras.storeStatus.hasGpsFix) {
+            extras.storeStatus.storeName
+        } else {
+            config.activeStoreName
+        }
         ScannerUiState(
             scanMode = mode,
             visibleTags = tags,
             cartItems = cart,
             cartTotalBrl = cart.sumOf { it.effectivePrice * it.quantity },
             maxBudgetBrl = config.maxBudgetBrl,
-            activeStoreName = config.activeStoreName,
+            activeStoreName = resolvedName,
+            storeStatus = extras.storeStatus,
             engineName = localLabelParser.engineName,
-            pendingConfirmationTag = extras.first,
-            detectedQrUrl = extras.second,
-            statusBanner = extras.third
+            pendingConfirmationTag = extras.pending,
+            detectedQrUrl = extras.qr,
+            statusBanner = extras.banner
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = ScannerUiState(engineName = localLabelParser.engineName)
     )
+
+    private data class ScannerExtras(
+        val pending: EvaluatedShelfItem?,
+        val qr: String?,
+        val banner: String?,
+        val storeStatus: ResolvedStoreStatus
+    )
+
+    fun refreshGpsStore(forceRefresh: Boolean = true, showFeedbackBanner: Boolean = true) {
+        viewModelScope.launch {
+            val status = repository.resolveAndSyncCurrentStore(forceRefresh = forceRefresh)
+            if (showFeedbackBanner) {
+                _statusBanner.value = "${status.storeName}: ${status.statusMessage}"
+            } else if (status.wasAutoInserted && status.isGoogleMapsMatched) {
+                _statusBanner.value = "Comércio identificado via Google Maps: ${status.storeName}"
+            }
+        }
+    }
 
     fun setScanMode(mode: HudScanMode) {
         _scanMode.value = mode

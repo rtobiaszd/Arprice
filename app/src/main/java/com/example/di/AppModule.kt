@@ -2,7 +2,9 @@ package com.example.di
 
 import androidx.room.Room
 import com.example.data.local.AppDatabase
+import com.example.data.location.GoogleMapsStoreMatcher
 import com.example.data.location.LocationProvider
+import com.example.data.location.StorePlaceMatcher
 import com.example.data.preferences.GuardrailsPreferences
 import com.example.data.repository.PriceTrackerRepository
 import com.example.domain.nfce.NfceParser
@@ -25,7 +27,9 @@ val appModule = module {
             androidContext(),
             AppDatabase::class.java,
             "precos_ao_vivo.db"
-        ).build()
+        )
+            .addMigrations(AppDatabase.MIGRATION_1_2)
+            .build()
     }
 
     single { get<AppDatabase>().storeDao() }
@@ -34,6 +38,7 @@ val appModule = module {
 
     single { GuardrailsPreferences(androidContext()) }
     single { LocationProvider(androidContext()) }
+    single<StorePlaceMatcher> { GoogleMapsStoreMatcher() }
     single { NfceParser() }
 
     single<LocalLlmInferenceAdapter> { NoOpLocalLlmAdapter() }
@@ -47,7 +52,8 @@ val appModule = module {
             productDao = get(),
             priceRecordDao = get(),
             preferences = get(),
-            locationProvider = get()
+            locationProvider = get(),
+            storePlaceMatcher = get()
         )
     }
 

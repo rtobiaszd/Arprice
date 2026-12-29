@@ -1,5 +1,9 @@
 package com.example.ui.rules
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -23,10 +27,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -52,9 +58,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.domain.model.BrlFormatter
@@ -80,12 +88,24 @@ fun GuardrailsConfigScreen(
     modifier: Modifier = Modifier,
     viewModel: RulesViewModel = koinViewModel()
 ) {
+    val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val config = uiState.config
+    val storeStatus = uiState.storeStatus
 
     var storeDraft by remember(config.activeStoreName) { mutableStateOf(config.activeStoreName) }
     var keywordDraft by remember { mutableStateOf("") }
     var showPayloadPreview by remember { mutableStateOf(false) }
+
+    val locationLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { perms ->
+        val granted = perms[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+            perms[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        if (granted) {
+            viewModel.detectStoreFromGps()
+        }
+    }
 
     Column(
         modifier = modifier
@@ -120,10 +140,33 @@ fun GuardrailsConfigScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "Estabelecimento",
+                        text = "Estabelecimento (GPS + Google Maps)",
                         style = MaterialTheme.typography.titleMedium,
                         color = InkPrimary
                     )
+                    Surface(
+                        color = if (storeStatus.isGoogleMapsMatched) BestValueContainer else LightSurfaceElevated,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = storeStatus.statusMessage,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (storeStatus.isGoogleMapsMatched) BestValueOnText else InkPrimary
+                            )
+                            if (!storeStatus.address.isNullOrBlank()) {
+                                Text(
+                                    text = storeStatus.address,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = InkSecondary
+                                )
+                            }
+                        }
+                    }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -151,6 +194,54 @@ fun GuardrailsConfigScreen(
                         ) {
                             Text("Salvar")
                         }
+                    }
+                    FilledTonalButton(
+                        onClick = {
+                            val hasPerm = ContextCompat.checkSelfPermission(
+                                context,
+                                Manifest.permission.ACCESS_COARSE_LOCATION
+                            ) == PackageManager.PERMISSION_GRANTED ||
+                                ContextCompat.checkSelfPermission(
+                                    context,
+                                    Manifest.permission.ACCESS_FINE_LOCATION
+                                ) == PackageManager.PERMISSION_GRANTED
+                            if (hasPerm) {
+                                viewModel.detectStoreFromGps()
+                            } else {
+                                locationLauncher.launch(
+                                    arrayOf(
+                                        Manifest.permission.ACCESS_FINE_LOCATION,
+                                        Manifest.permission.ACCESS_COARSE_LOCATION
+                                    )
+                                )
+                            }
+                        },
+                        enabled = !storeStatus.isResolving,
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = ScannerCyanContainer,
+                            contentColor = ScannerCyanOnText
+                        ),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 48.dp)
+                            .testTag("detect_gps_store_button")
+                    ) {
+                        if (storeStatus.isResolving) {
+                            CircularProgressIndicator(
+                                strokeWidth = 2.dp,
+                                color = ScannerCyanOnText,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Filled.MyLocation,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Detectar comércio via GPS + Google Maps")
                     }
                 }
             }

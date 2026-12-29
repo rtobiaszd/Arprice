@@ -47,6 +47,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.ShoppingCart
@@ -56,6 +57,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -150,6 +152,8 @@ fun ScannerScreen(
     var hasLocationPermission by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
+                PackageManager.PERMISSION_GRANTED ||
+                ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
                 PackageManager.PERMISSION_GRANTED
         )
     }
@@ -161,9 +165,14 @@ fun ScannerScreen(
     }
 
     val locationPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { granted ->
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { results ->
+        val granted = results[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+            results[Manifest.permission.ACCESS_COARSE_LOCATION] == true
         hasLocationPermission = granted
+        if (granted) {
+            viewModel.refreshGpsStore(forceRefresh = true)
+        }
     }
 
     var showManualDialog by remember { mutableStateOf(false) }
@@ -205,10 +214,22 @@ fun ScannerScreen(
         // Clean Bright Frosted Top Pill
         TopHudPill(
             storeName = uiState.activeStoreName,
+            storeCategory = uiState.storeStatus.category,
+            isGoogleMapsMatched = uiState.storeStatus.isGoogleMapsMatched,
+            isResolvingStore = uiState.storeStatus.isResolving,
             hasLocationPermission = hasLocationPermission,
             visibleCount = uiState.visibleTags.size,
-            onRequestLocation = {
-                locationPermissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+            onRequestOrRefreshLocation = {
+                if (!hasLocationPermission) {
+                    locationPermissionLauncher.launch(
+                        arrayOf(
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION
+                        )
+                    )
+                } else {
+                    viewModel.refreshGpsStore(forceRefresh = true)
+                }
             },
             onManualTestClick = { showManualDialog = true },
             modifier = Modifier
@@ -634,12 +655,20 @@ private fun QrReticleOverlay(modifier: Modifier = Modifier) {
 @Composable
 private fun TopHudPill(
     storeName: String,
+    storeCategory: String?,
+    isGoogleMapsMatched: Boolean,
+    isResolvingStore: Boolean,
     hasLocationPermission: Boolean,
     visibleCount: Int,
-    onRequestLocation: () -> Unit,
+    onRequestOrRefreshLocation: () -> Unit,
     onManualTestClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val dotColor = when {
+        isGoogleMapsMatched -> BestValueEmerald
+        hasLocationPermission -> ScannerCyan
+        else -> AverageAmber
+    }
     Surface(
         color = LightSurface.copy(alpha = 0.94f),
         shape = RoundedCornerShape(50),
@@ -658,16 +687,30 @@ private fun TopHudPill(
                 modifier = Modifier
                     .size(9.dp)
                     .clip(CircleShape)
-                    .background(BestValueEmerald)
+                    .background(dotColor)
             )
-            Text(
-                text = storeName,
-                style = MaterialTheme.typography.titleMedium,
-                color = InkPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = storeName,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = InkPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                val subtitle = when {
+                    isGoogleMapsMatched && !storeCategory.isNullOrBlank() -> "Google Maps • $storeCategory"
+                    isGoogleMapsMatched -> "Google Maps • GPS"
+                    hasLocationPermission -> "GPS ativo • toque para identificar"
+                    else -> "Ative o GPS para cruzar comércio"
+                }
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (isGoogleMapsMatched) BestValueOnText else InkSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
             if (visibleCount > 0) {
                 Surface(
                     color = BestValueContainer,
@@ -681,15 +724,25 @@ private fun TopHudPill(
                     )
                 }
             }
-            if (!hasLocationPermission) {
-                IconButton(
-                    onClick = onRequestLocation,
-                    modifier = Modifier.testTag("grant_location_button")
-                ) {
+            IconButton(
+                onClick = onRequestOrRefreshLocation,
+                modifier = Modifier.testTag("grant_location_button")
+            ) {
+                if (isResolvingStore) {
+                    CircularProgressIndicator(
+                        strokeWidth = 2.dp,
+                        color = ScannerCyan,
+                        modifier = Modifier.size(18.dp)
+                    )
+                } else {
                     Icon(
-                        imageVector = Icons.Filled.LocationOn,
-                        contentDescription = "Ativar localização aproximada do mercado",
-                        tint = AverageAmber,
+                        imageVector = if (hasLocationPermission) Icons.Filled.MyLocation else Icons.Filled.LocationOn,
+                        contentDescription = if (hasLocationPermission) {
+                            "Atualizar comércio via GPS e Google Maps"
+                        } else {
+                            "Ativar GPS para cruzar comércio no Google Maps"
+                        },
+                        tint = if (isGoogleMapsMatched) BestValueEmerald else if (hasLocationPermission) ScannerCyan else AverageAmber,
                         modifier = Modifier.size(20.dp)
                     )
                 }

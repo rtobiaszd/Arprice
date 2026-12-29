@@ -10,10 +10,22 @@ import com.example.data.local.entity.PriceSource
 import com.example.data.local.entity.ProductEntity
 import com.example.data.local.entity.PromoType
 import com.example.data.local.entity.StoreEntity
+import com.example.data.location.GeoSnapshot
+import com.example.data.location.GooglePlacesMatchOutcome
+import com.example.data.location.LocationProvider
+import com.example.data.location.MatchedGooglePlace
+import com.example.data.location.StorePlaceMatcher
+import com.example.data.preferences.GuardrailsPreferences
+import com.example.data.repository.PriceTrackerRepository
+import com.example.data.repository.TagPipelineInput
+import com.example.domain.model.NormalizedBounds
+import com.example.domain.model.ParsedLabelDto
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -81,5 +93,85 @@ class ExampleRobolectricTest {
         assertEquals("Café Pilão 500g", records.first().productName)
         assertEquals(33.00, records.first().unitPrice, 0.01)
         assertEquals("Mercado Central", records.first().storeName)
+    }
+
+    @Test
+    fun `repository auto inserts google maps store on gps match and links product price`() = runTest {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val fakeMatcher = object : StorePlaceMatcher {
+            override suspend fun findNearestCommerce(
+                latitude: Double,
+                longitude: Double,
+                forceRefresh: Boolean
+            ): GooglePlacesMatchOutcome = GooglePlacesMatchOutcome.Matched(
+                MatchedGooglePlace(
+                    placeId = "ChIJ_CARREFOUR_SP_01",
+                    name = "Carrefour Express Paulista",
+                    address = "Av. Paulista, 1471 - São Paulo",
+                    category = "Supermercado",
+                    latitude = -23.5614,
+                    longitude = -46.6559,
+                    distanceMeters = 18.0
+                )
+            )
+        }
+
+        val repository = PriceTrackerRepository(
+            context = context,
+            storeDao = database.storeDao(),
+            productDao = database.productDao(),
+            priceRecordDao = database.priceRecordDao(),
+            preferences = GuardrailsPreferences(context),
+            locationProvider = LocationProvider(context),
+            storePlaceMatcher = fakeMatcher,
+            locationFetcher = {
+                GeoSnapshot(
+                    latitude = -23.56145,
+                    longitude = -46.65592,
+                    geohash = "6gycfq4",
+                    hasGpsFix = true,
+                    accuracyMeters = 12f,
+                    isPrecise = true
+                )
+            }
+        )
+
+        val evaluated = repository.evaluateAndPersistShelfTags(
+            inputs = listOf(
+                TagPipelineInput(
+                    trackingId = "tag_1",
+                    rawText = "ARROZ TIO JOAO 5KG R$ 28,90",
+                    parsed = ParsedLabelDto(
+                        productName = "Arroz Tio João 5kg",
+                        brand = "Tio João",
+                        netQuantity = 5.0,
+                        unit = "kg",
+                        regularPrice = 28.90
+                    ),
+                    bounds = NormalizedBounds(0.1f, 0.2f, 0.7f, 0.4f)
+                )
+            ),
+            persistVerified = true
+        )
+
+        assertEquals(1, evaluated.size)
+        val stores = database.storeDao().getAllStoresList()
+        assertEquals(1, stores.size)
+        assertEquals("Carrefour Express Paulista", stores.first().name)
+        assertEquals("ChIJ_CARREFOUR_SP_01", stores.first().googlePlaceId)
+        assertTrue(stores.first().isAutoMatched)
+
+        // Second scan at the same Google Place reuses the existing store instead of duplicating it
+        val resolvedSecond = repository.resolveAndSyncCurrentStore(forceRefresh = true)
+        assertFalse(resolvedSecond.wasAutoInserted)
+        assertEquals(1, database.storeDao().getAllStoresList().size)
+
+        val records = database.priceRecordDao().observeAllRecordsWithDetails().first()
+        assertEquals(1, records.size)
+        assertEquals("Carrefour Express Paulista", records.first().storeName)
+        assertEquals("Av. Paulista, 1471 - São Paulo", records.first().storeAddress)
+        assertTrue(records.first().storeIsAutoMatched)
+        assertEquals("Arroz Tio João 5kg", records.first().productName)
+        assertEquals(28.90, records.first().price, 0.01)
     }
 }
