@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -59,15 +60,18 @@ import com.example.R
 import com.example.domain.model.BrlFormatter
 import com.example.ui.theme.BestValueContainer
 import com.example.ui.theme.BestValueEmerald
-import com.example.ui.theme.DarkTextPrimary
-import com.example.ui.theme.DarkTextSecondary
-import com.example.ui.theme.HudHairline
-import com.example.ui.theme.HudObsidian
-import com.example.ui.theme.HudSlateElevated
-import com.example.ui.theme.HudSlateSurface
+import com.example.ui.theme.BestValueOnText
+import com.example.ui.theme.InkPrimary
+import com.example.ui.theme.InkSecondary
+import com.example.ui.theme.LightHairline
+import com.example.ui.theme.LightSurface
+import com.example.ui.theme.LightSurfaceElevated
 import com.example.ui.theme.ScannerCyan
+import com.example.ui.theme.ScannerCyanContainer
+import com.example.ui.theme.ScannerCyanOnText
 import com.example.ui.theme.TrapContainer
 import com.example.ui.theme.TrapCrimson
+import com.example.ui.theme.TrapOnText
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -101,13 +105,14 @@ fun GuardrailsConfigScreen(
             Text(
                 text = stringResource(R.string.rules_title),
                 style = MaterialTheme.typography.headlineSmall,
-                color = DarkTextPrimary
+                color = InkPrimary
             )
 
             // Active Store Section
             Card(
-                colors = CardDefaults.cardColors(containerColor = HudSlateSurface),
-                border = BorderStroke(0.5.dp, HudHairline),
+                colors = CardDefaults.cardColors(containerColor = LightSurface),
+                border = BorderStroke(1.dp, LightHairline),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                 shape = RoundedCornerShape(22.dp)
             ) {
                 Column(
@@ -117,7 +122,7 @@ fun GuardrailsConfigScreen(
                     Text(
                         text = "Estabelecimento",
                         style = MaterialTheme.typography.titleMedium,
-                        color = DarkTextPrimary
+                        color = InkPrimary
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -128,18 +133,18 @@ fun GuardrailsConfigScreen(
                             value = storeDraft,
                             onValueChange = { storeDraft = it },
                             singleLine = true,
-                            placeholder = { Text("Nome do mercado", color = DarkTextSecondary) },
+                            placeholder = { Text("Nome do mercado", color = InkSecondary) },
                             shape = RoundedCornerShape(14.dp),
-                            colors = cleanFieldColors(),
+                            colors = lightCleanFieldColors(),
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("store_name_input")
                         )
-                        FilledTonalButton(
+                        Button(
                             onClick = { viewModel.setActiveStoreName(storeDraft) },
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = BestValueContainer,
-                                contentColor = BestValueEmerald
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = BestValueEmerald,
+                                contentColor = Color.White
                             ),
                             shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.defaultMinSize(minHeight = 48.dp)
@@ -152,8 +157,9 @@ fun GuardrailsConfigScreen(
 
             // Max Budget Section
             Card(
-                colors = CardDefaults.cardColors(containerColor = HudSlateSurface),
-                border = BorderStroke(0.5.dp, HudHairline),
+                colors = CardDefaults.cardColors(containerColor = LightSurface),
+                border = BorderStroke(1.dp, LightHairline),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                 shape = RoundedCornerShape(22.dp)
             ) {
                 Column(
@@ -163,7 +169,7 @@ fun GuardrailsConfigScreen(
                     Text(
                         text = "Orçamento da Compra",
                         style = MaterialTheme.typography.titleMedium,
-                        color = DarkTextPrimary
+                        color = InkPrimary
                     )
                     Text(
                         text = BrlFormatter.formatCurrency(config.maxBudgetBrl),
@@ -181,7 +187,7 @@ fun GuardrailsConfigScreen(
                         colors = SliderDefaults.colors(
                             thumbColor = BestValueEmerald,
                             activeTrackColor = BestValueEmerald,
-                            inactiveTrackColor = HudSlateElevated
+                            inactiveTrackColor = LightSurfaceElevated
                         ),
                         modifier = Modifier.testTag("budget_slider")
                     )
@@ -198,12 +204,15 @@ fun GuardrailsConfigScreen(
                                 label = { Text("R$ ${preset.toInt()}") },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = BestValueContainer,
-                                    selectedLabelColor = BestValueEmerald
+                                    selectedLabelColor = BestValueOnText,
+                                    containerColor = LightSurfaceElevated,
+                                    labelColor = InkSecondary
                                 ),
                                 border = FilterChipDefaults.filterChipBorder(
                                     enabled = true,
                                     selected = isSelected,
-                                    borderColor = HudHairline
+                                    borderColor = LightHairline,
+                                    selectedBorderColor = BestValueEmerald
                                 ),
                                 modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                             )
@@ -214,8 +223,9 @@ fun GuardrailsConfigScreen(
 
             // Forbidden Keywords Section
             Card(
-                colors = CardDefaults.cardColors(containerColor = HudSlateSurface),
-                border = BorderStroke(0.5.dp, HudHairline),
+                colors = CardDefaults.cardColors(containerColor = LightSurface),
+                border = BorderStroke(1.dp, LightHairline),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                 shape = RoundedCornerShape(22.dp)
             ) {
                 Column(
@@ -226,12 +236,12 @@ fun GuardrailsConfigScreen(
                         Text(
                             text = "Alertas na Etiqueta",
                             style = MaterialTheme.typography.titleMedium,
-                            color = DarkTextPrimary
+                            color = InkPrimary
                         )
                         Text(
                             text = "Destaca no visor quando houver estes termos.",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = DarkTextSecondary
+                            color = InkSecondary
                         )
                     }
 
@@ -243,20 +253,24 @@ fun GuardrailsConfigScreen(
                         TextField(
                             value = keywordDraft,
                             onValueChange = { keywordDraft = it },
-                            placeholder = { Text("Ex.: lactose, soja, sódio", color = DarkTextSecondary) },
+                            placeholder = { Text("Ex.: lactose, soja, sódio", color = InkSecondary) },
                             singleLine = true,
                             shape = RoundedCornerShape(14.dp),
-                            colors = cleanFieldColors(),
+                            colors = lightCleanFieldColors(),
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("keyword_input")
                         )
-                        FilledTonalButton(
+                        Button(
                             onClick = {
                                 viewModel.addForbiddenKeyword(keywordDraft)
                                 keywordDraft = ""
                             },
                             enabled = keywordDraft.isNotBlank(),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = ScannerCyan,
+                                contentColor = Color.White
+                            ),
                             shape = RoundedCornerShape(14.dp),
                             modifier = Modifier
                                 .defaultMinSize(minHeight = 48.dp)
@@ -281,14 +295,18 @@ fun GuardrailsConfigScreen(
                                 label = { Text(kw) },
                                 colors = InputChipDefaults.inputChipColors(
                                     selectedContainerColor = TrapContainer,
-                                    selectedLabelColor = TrapCrimson
+                                    selectedLabelColor = TrapOnText
                                 ),
-                                border = null,
+                                border = InputChipDefaults.inputChipBorder(
+                                    enabled = true,
+                                    selected = true,
+                                    selectedBorderColor = TrapCrimson.copy(alpha = 0.35f)
+                                ),
                                 trailingIcon = {
                                     Icon(
                                         imageVector = Icons.Filled.Close,
                                         contentDescription = "Remover $kw",
-                                        tint = TrapCrimson,
+                                        tint = TrapOnText,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 },
@@ -301,8 +319,9 @@ fun GuardrailsConfigScreen(
 
             // Anonymous Collaborative Sync Section
             Card(
-                colors = CardDefaults.cardColors(containerColor = HudSlateSurface),
-                border = BorderStroke(0.5.dp, HudHairline),
+                colors = CardDefaults.cardColors(containerColor = LightSurface),
+                border = BorderStroke(1.dp, LightHairline),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                 shape = RoundedCornerShape(22.dp)
             ) {
                 Column(
@@ -318,12 +337,12 @@ fun GuardrailsConfigScreen(
                             Text(
                                 text = "Colaboração Anônima",
                                 style = MaterialTheme.typography.titleMedium,
-                                color = DarkTextPrimary
+                                color = InkPrimary
                             )
                             Text(
                                 text = "Envia apenas preços validados e geohash (~150m).",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = DarkTextSecondary
+                                color = InkSecondary
                             )
                         }
                         Spacer(modifier = Modifier.width(8.dp))
@@ -331,14 +350,14 @@ fun GuardrailsConfigScreen(
                             checked = config.anonymousSyncEnabled,
                             onCheckedChange = viewModel::setAnonymousSyncEnabled,
                             colors = SwitchDefaults.colors(
-                                checkedThumbColor = HudObsidian,
+                                checkedThumbColor = Color.White,
                                 checkedTrackColor = BestValueEmerald
                             ),
                             modifier = Modifier.testTag("anonymous_sync_switch")
                         )
                     }
 
-                    HorizontalDivider(thickness = 0.5.dp, color = HudHairline)
+                    HorizontalDivider(thickness = 0.5.dp, color = LightHairline)
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -348,14 +367,14 @@ fun GuardrailsConfigScreen(
                         Text(
                             text = "${uiState.pendingSyncCount} na fila",
                             style = MaterialTheme.typography.labelMedium,
-                            color = ScannerCyan
+                            color = ScannerCyanOnText
                         )
                         FilledTonalButton(
                             onClick = viewModel::syncNow,
                             enabled = config.anonymousSyncEnabled && uiState.pendingSyncCount > 0,
                             colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = HudSlateElevated,
-                                contentColor = ScannerCyan
+                                containerColor = ScannerCyanContainer,
+                                contentColor = ScannerCyanOnText
                             ),
                             shape = RoundedCornerShape(14.dp),
                             modifier = Modifier
@@ -379,19 +398,19 @@ fun GuardrailsConfigScreen(
                         ) {
                             Text(
                                 text = if (showPayloadPreview) "Ocultar JSON enviado" else "Ver último lote JSON",
-                                color = DarkTextSecondary
+                                color = InkSecondary
                             )
                         }
                         AnimatedVisibility(visible = showPayloadPreview) {
                             Surface(
-                                color = HudSlateElevated,
+                                color = LightSurfaceElevated,
                                 shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
                                     text = config.lastSyncPayloadJson.take(900),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = BestValueEmerald,
+                                    color = BestValueOnText,
                                     modifier = Modifier.padding(12.dp)
                                 )
                             }
@@ -406,11 +425,11 @@ fun GuardrailsConfigScreen(
 }
 
 @Composable
-private fun cleanFieldColors() = TextFieldDefaults.colors(
-    focusedContainerColor = HudSlateElevated,
-    unfocusedContainerColor = HudSlateElevated,
+private fun lightCleanFieldColors() = TextFieldDefaults.colors(
+    focusedContainerColor = LightSurfaceElevated,
+    unfocusedContainerColor = LightSurfaceElevated,
     focusedIndicatorColor = Color.Transparent,
     unfocusedIndicatorColor = Color.Transparent,
-    focusedTextColor = DarkTextPrimary,
-    unfocusedTextColor = DarkTextPrimary
+    focusedTextColor = InkPrimary,
+    unfocusedTextColor = InkPrimary
 )

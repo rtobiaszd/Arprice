@@ -50,15 +50,16 @@ import com.example.domain.model.BrlFormatter
 import com.example.domain.model.NormalizedUnit
 import com.example.ui.theme.BestValueContainer
 import com.example.ui.theme.BestValueEmerald
-import com.example.ui.theme.DarkTextPrimary
-import com.example.ui.theme.DarkTextSecondary
-import com.example.ui.theme.HudHairline
-import com.example.ui.theme.HudObsidian
-import com.example.ui.theme.HudSlateElevated
-import com.example.ui.theme.HudSlateSurface
+import com.example.ui.theme.BestValueOnText
+import com.example.ui.theme.InkPrimary
+import com.example.ui.theme.InkSecondary
+import com.example.ui.theme.LightHairline
+import com.example.ui.theme.LightSurface
 import com.example.ui.theme.ScannerCyan
+import com.example.ui.theme.ScannerCyanContainer
+import com.example.ui.theme.ScannerCyanOnText
 import com.example.ui.theme.TrapContainer
-import com.example.ui.theme.TrapCrimson
+import com.example.ui.theme.TrapOnText
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -92,34 +93,41 @@ fun NfceImportScreen(
                 Text(
                     text = stringResource(R.string.nfce_scan_title),
                     style = MaterialTheme.typography.headlineSmall,
-                    color = DarkTextPrimary
+                    color = InkPrimary
                 )
                 Text(
                     text = "Escaneie o QR Code da nota ou cole a URL da SEFAZ / XML.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = DarkTextSecondary
+                    color = InkSecondary
                 )
             }
 
-            TextField(
-                value = uiState.inputText,
-                onValueChange = viewModel::onInputChanged,
-                placeholder = { Text(stringResource(R.string.nfce_manual_hint), color = DarkTextSecondary) },
-                minLines = 3,
-                maxLines = 5,
+            Surface(
+                color = LightSurface,
                 shape = RoundedCornerShape(18.dp),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = HudSlateSurface,
-                    unfocusedContainerColor = HudSlateSurface,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                    focusedTextColor = DarkTextPrimary,
-                    unfocusedTextColor = DarkTextPrimary
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("nfce_input")
-            )
+                border = BorderStroke(1.dp, LightHairline),
+                shadowElevation = 1.dp,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                TextField(
+                    value = uiState.inputText,
+                    onValueChange = viewModel::onInputChanged,
+                    placeholder = { Text(stringResource(R.string.nfce_manual_hint), color = InkSecondary) },
+                    minLines = 3,
+                    maxLines = 5,
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        focusedTextColor = InkPrimary,
+                        unfocusedTextColor = InkPrimary
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("nfce_input")
+                )
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -128,8 +136,8 @@ fun NfceImportScreen(
                 FilledTonalButton(
                     onClick = onOpenQrCamera,
                     colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = HudSlateElevated,
-                        contentColor = DarkTextPrimary
+                        containerColor = ScannerCyanContainer,
+                        contentColor = ScannerCyanOnText
                     ),
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier
@@ -151,7 +159,7 @@ fun NfceImportScreen(
                     enabled = !uiState.isLoading,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = ScannerCyan,
-                        contentColor = HudObsidian
+                        contentColor = Color.White
                     ),
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier
@@ -163,7 +171,7 @@ fun NfceImportScreen(
                         CircularProgressIndicator(
                             modifier = Modifier.size(18.dp),
                             strokeWidth = 2.dp,
-                            color = HudObsidian
+                            color = Color.White
                         )
                     } else {
                         Icon(
@@ -186,7 +194,7 @@ fun NfceImportScreen(
                     Text(
                         text = err,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TrapCrimson,
+                        color = TrapOnText,
                         modifier = Modifier.padding(14.dp)
                     )
                 }
@@ -211,7 +219,7 @@ fun NfceImportScreen(
                         Text(
                             text = "$count item(ns) salvos no histórico local.",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = BestValueEmerald
+                            color = BestValueOnText
                         )
                     }
                 }
@@ -219,8 +227,9 @@ fun NfceImportScreen(
 
             uiState.parsedReceipt?.let { receipt ->
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = HudSlateSurface),
-                    border = BorderStroke(0.5.dp, HudHairline),
+                    colors = CardDefaults.cardColors(containerColor = LightSurface),
+                    border = BorderStroke(1.dp, LightHairline),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                     shape = RoundedCornerShape(22.dp),
                     modifier = Modifier.weight(1f, fill = false)
                 ) {
@@ -234,14 +243,14 @@ fun NfceImportScreen(
                                 Text(
                                     text = receipt.storeName ?: "Nota Fiscal",
                                     style = MaterialTheme.typography.titleMedium,
-                                    color = DarkTextPrimary,
+                                    color = InkPrimary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = "${receipt.items.size} itens • ${BrlFormatter.formatCurrency(receipt.totalAmount)}",
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = ScannerCyan
+                                    color = ScannerCyanOnText
                                 )
                             }
                             Button(
@@ -249,7 +258,7 @@ fun NfceImportScreen(
                                 enabled = receipt.items.isNotEmpty() && !uiState.isLoading,
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = BestValueEmerald,
-                                    contentColor = HudObsidian
+                                    contentColor = Color.White
                                 ),
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier
@@ -261,7 +270,7 @@ fun NfceImportScreen(
                         }
 
                         Spacer(modifier = Modifier.height(12.dp))
-                        HorizontalDivider(thickness = 0.5.dp, color = HudHairline)
+                        HorizontalDivider(thickness = 0.5.dp, color = LightHairline)
 
                         LazyColumn(
                             contentPadding = PaddingValues(top = 6.dp, bottom = 4.dp)
@@ -279,25 +288,25 @@ fun NfceImportScreen(
                                         Text(
                                             text = item.name,
                                             style = MaterialTheme.typography.bodyMedium,
-                                            color = DarkTextPrimary,
+                                            color = InkPrimary,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
                                             text = "${item.quantity} ${item.unit} • ${BrlFormatter.formatUnitPrice(item.unitPrice, unit)}",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = DarkTextSecondary
+                                            color = InkSecondary
                                         )
                                     }
                                     Spacer(modifier = Modifier.width(12.dp))
                                     Text(
                                         text = BrlFormatter.formatCurrency(item.totalPrice),
                                         style = MaterialTheme.typography.labelLarge,
-                                        color = BestValueEmerald
+                                        color = BestValueOnText
                                     )
                                 }
                                 if (index < receipt.items.lastIndex) {
-                                    HorizontalDivider(thickness = 0.5.dp, color = HudHairline)
+                                    HorizontalDivider(thickness = 0.5.dp, color = LightHairline)
                                 }
                             }
                         }

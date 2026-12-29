@@ -9,25 +9,53 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+
+private val LightColorScheme = lightColorScheme(
+    primary = BestValueEmerald,
+    onPrimary = Color.White,
+    primaryContainer = BestValueContainer,
+    onPrimaryContainer = BestValueOnText,
+    secondary = ScannerCyan,
+    onSecondary = Color.White,
+    secondaryContainer = ScannerCyanContainer,
+    onSecondaryContainer = ScannerCyanOnText,
+    tertiary = AverageAmber,
+    onTertiary = Color.White,
+    tertiaryContainer = AverageContainer,
+    onTertiaryContainer = AverageOnText,
+    error = TrapCrimson,
+    onError = Color.White,
+    errorContainer = TrapContainer,
+    onErrorContainer = TrapOnText,
+    background = LightCanvas,
+    onBackground = InkPrimary,
+    surface = LightSurface,
+    onSurface = InkPrimary,
+    surfaceVariant = LightSurfaceElevated,
+    onSurfaceVariant = InkSecondary,
+    outline = LightHairline,
+    outlineVariant = LightHairline
+)
 
 private val DarkColorScheme = darkColorScheme(
     primary = BestValueEmerald,
     onPrimary = HudObsidian,
-    primaryContainer = BestValueContainer,
+    primaryContainer = Color(0xFF092E1E),
     onPrimaryContainer = BestValueEmerald,
     secondary = ScannerCyan,
     onSecondary = HudObsidian,
-    secondaryContainer = ScannerCyanContainer,
+    secondaryContainer = Color(0xFF0C2A3B),
     onSecondaryContainer = ScannerCyan,
     tertiary = AverageAmber,
     onTertiary = HudObsidian,
-    tertiaryContainer = AverageContainer,
+    tertiaryContainer = Color(0xFF332506),
     onTertiaryContainer = AverageAmber,
     error = TrapCrimson,
     onError = HudObsidian,
-    errorContainer = TrapContainer,
+    errorContainer = Color(0xFF381216),
     onErrorContainer = TrapCrimson,
     background = HudObsidian,
     onBackground = DarkTextPrimary,
@@ -39,28 +67,6 @@ private val DarkColorScheme = darkColorScheme(
     outlineVariant = HudHairline
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = LightPrimary,
-    onPrimary = LightOnPrimary,
-    primaryContainer = BestValueContainer,
-    onPrimaryContainer = BestValueEmerald,
-    secondary = LightSecondary,
-    onSecondary = LightOnPrimary,
-    secondaryContainer = LightSurfaceVariant,
-    onSecondaryContainer = LightSecondary,
-    tertiary = AverageAmber,
-    onTertiary = HudObsidian,
-    error = TrapCrimson,
-    onError = LightOnPrimary,
-    background = LightCanvas,
-    onBackground = LightTextPrimary,
-    surface = LightSurface,
-    onSurface = LightTextPrimary,
-    surfaceVariant = LightSurfaceVariant,
-    onSurfaceVariant = LightTextSecondary,
-    outline = HudHairline
-)
-
 val AppShapes = Shapes(
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(18.dp),
@@ -69,7 +75,7 @@ val AppShapes = Shapes(
 
 @Composable
 fun PrecosAoVivoTheme(
-    darkTheme: Boolean = true,
+    darkTheme: Boolean = false,
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {

@@ -108,18 +108,22 @@ import com.example.domain.model.ShelfVerdict
 import com.example.domain.slm.LocalLabelParser
 import com.example.ui.theme.AverageAmber
 import com.example.ui.theme.AverageContainer
+import com.example.ui.theme.AverageOnText
 import com.example.ui.theme.BestValueContainer
 import com.example.ui.theme.BestValueEmerald
-import com.example.ui.theme.DarkTextPrimary
-import com.example.ui.theme.DarkTextSecondary
-import com.example.ui.theme.HudHairline
-import com.example.ui.theme.HudObsidian
-import com.example.ui.theme.HudSlateElevated
-import com.example.ui.theme.HudSlateSurface
+import com.example.ui.theme.BestValueOnText
+import com.example.ui.theme.InkPrimary
+import com.example.ui.theme.InkSecondary
+import com.example.ui.theme.LightCanvas
+import com.example.ui.theme.LightHairline
+import com.example.ui.theme.LightSurface
+import com.example.ui.theme.LightSurfaceElevated
 import com.example.ui.theme.ScannerCyan
 import com.example.ui.theme.ScannerCyanContainer
+import com.example.ui.theme.ScannerCyanOnText
 import com.example.ui.theme.TrapContainer
 import com.example.ui.theme.TrapCrimson
+import com.example.ui.theme.TrapOnText
 import com.example.vision.PriceTagAnalyzer
 import com.example.vision.StabilizedLabelResult
 import org.koin.androidx.compose.koinViewModel
@@ -167,7 +171,7 @@ fun ScannerScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(HudObsidian)
+            .background(LightCanvas)
     ) {
         if (hasCameraPermission) {
             CameraHudViewport(
@@ -198,7 +202,7 @@ fun ScannerScreen(
             QrReticleOverlay(modifier = Modifier.fillMaxSize())
         }
 
-        // Minimal Translucent Top Pill
+        // Clean Bright Frosted Top Pill
         TopHudPill(
             storeName = uiState.activeStoreName,
             hasLocationPermission = hasLocationPermission,
@@ -224,10 +228,10 @@ fun ScannerScreen(
         ) {
             AnimatedVisibility(visible = uiState.statusBanner != null) {
                 Surface(
-                    color = HudSlateSurface.copy(alpha = 0.92f),
+                    color = LightSurface.copy(alpha = 0.96f),
                     shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(0.5.dp, HudHairline),
-                    shadowElevation = 4.dp
+                    border = BorderStroke(1.dp, LightHairline),
+                    shadowElevation = 6.dp
                 ) {
                     Row(
                         modifier = Modifier
@@ -239,14 +243,14 @@ fun ScannerScreen(
                         Text(
                             text = uiState.statusBanner.orEmpty(),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = DarkTextPrimary,
+                            color = InkPrimary,
                             modifier = Modifier.weight(1f)
                         )
                         IconButton(onClick = viewModel::dismissBanner) {
                             Icon(
                                 imageVector = Icons.Filled.Close,
                                 contentDescription = "Fechar aviso",
-                                tint = DarkTextSecondary,
+                                tint = InkSecondary,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -257,9 +261,10 @@ fun ScannerScreen(
             AnimatedVisibility(visible = uiState.detectedQrUrl != null && uiState.scanMode == HudScanMode.NFCE_QR) {
                 val qr = uiState.detectedQrUrl.orEmpty()
                 Surface(
-                    color = ScannerCyanContainer.copy(alpha = 0.95f),
-                    border = BorderStroke(1.dp, ScannerCyan.copy(alpha = 0.6f)),
-                    shape = RoundedCornerShape(18.dp),
+                    color = LightSurface.copy(alpha = 0.97f),
+                    border = BorderStroke(1.5.dp, ScannerCyan),
+                    shape = RoundedCornerShape(20.dp),
+                    shadowElevation = 8.dp,
                     modifier = Modifier.widthIn(max = 520.dp)
                 ) {
                     Row(
@@ -269,21 +274,29 @@ fun ScannerScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.QrCodeScanner,
-                            contentDescription = null,
-                            tint = ScannerCyan
-                        )
+                        Surface(
+                            color = ScannerCyanContainer,
+                            shape = CircleShape,
+                            modifier = Modifier.size(40.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Filled.QrCodeScanner,
+                                    contentDescription = null,
+                                    tint = ScannerCyan
+                                )
+                            }
+                        }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "NFC-e Detectada",
                                 style = MaterialTheme.typography.titleMedium,
-                                color = DarkTextPrimary
+                                color = InkPrimary
                             )
                             Text(
                                 text = qr,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = ScannerCyan,
+                                color = ScannerCyanOnText,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -295,7 +308,7 @@ fun ScannerScreen(
                             },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = ScannerCyan,
-                                contentColor = HudObsidian
+                                contentColor = Color.White
                             ),
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier
@@ -335,7 +348,7 @@ fun ScannerScreen(
     if (pendingTag != null) {
         AlertDialog(
             onDismissRequest = viewModel::dismissConfirmationDialog,
-            containerColor = HudSlateSurface,
+            containerColor = LightSurface,
             icon = {
                 Icon(
                     imageVector = Icons.Filled.WarningAmber,
@@ -343,7 +356,7 @@ fun ScannerScreen(
                     tint = AverageAmber
                 )
             },
-            title = { Text("Confirmar Preço Atípico", color = DarkTextPrimary) },
+            title = { Text("Confirmar Preço Atípico", color = InkPrimary) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
@@ -354,17 +367,17 @@ fun ScannerScreen(
                             )
                         }",
                         style = MaterialTheme.typography.titleMedium,
-                        color = AverageAmber
+                        color = AverageOnText
                     )
                     Text(
                         text = pendingTag.verdictReason,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = DarkTextPrimary
+                        color = InkPrimary
                     )
                     Text(
                         text = "Desvios acima de ±60% da mediana de 30 dias precisam de confirmação antes de entrar no histórico.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = DarkTextSecondary
+                        color = InkSecondary
                     )
                 }
             },
@@ -373,7 +386,7 @@ fun ScannerScreen(
                     onClick = viewModel::confirmOutlierTag,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = AverageAmber,
-                        contentColor = HudObsidian
+                        contentColor = Color.White
                     ),
                     modifier = Modifier.testTag("confirm_outlier_button")
                 ) {
@@ -382,7 +395,7 @@ fun ScannerScreen(
             },
             dismissButton = {
                 TextButton(onClick = viewModel::dismissConfirmationDialog) {
-                    Text("Descartar", color = DarkTextSecondary)
+                    Text("Descartar", color = InkSecondary)
                 }
             }
         )
@@ -490,22 +503,22 @@ private fun ShelfOverlayLayer(
                 val boxW = (item.bounds.width() * size.width).coerceAtLeast(110f)
                 val boxH = (item.bounds.height() * size.height).coerceAtLeast(64f)
 
-                val strokeColor = verdictAccentColor(item.verdict)
+                val strokeColor = verdictVividColor(item.verdict)
 
                 drawRoundRect(
-                    color = strokeColor.copy(alpha = 0.09f),
+                    color = strokeColor.copy(alpha = 0.14f),
                     topLeft = Offset(left, top),
                     size = Size(boxW, boxH),
                     cornerRadius = CornerRadius(20f, 20f)
                 )
 
                 drawRoundRect(
-                    color = strokeColor.copy(alpha = 0.88f),
+                    color = strokeColor,
                     topLeft = Offset(left, top),
                     size = Size(boxW, boxH),
                     cornerRadius = CornerRadius(20f, 20f),
                     style = Stroke(
-                        width = if (item.verdict == ShelfVerdict.BEST_VALUE) 4.5f else 3f,
+                        width = if (item.verdict == ShelfVerdict.BEST_VALUE) 5f else 3.5f,
                         pathEffect = if (item.needsConfirmation) dashEffect else null
                     )
                 )
@@ -518,8 +531,8 @@ private fun ShelfOverlayLayer(
             val pillY = ((item.bounds.top * heightPx) - 120f).roundToInt()
                 .coerceIn(110, (heightPx - 240).roundToInt().coerceAtLeast(110))
 
-            val accent = verdictAccentColor(item.verdict)
-            val container = verdictContainerColor(item.verdict)
+            val accent = verdictVividColor(item.verdict)
+            val textAccent = verdictOnTextColor(item.verdict)
             val unitFormatted = BrlFormatter.formatUnitPrice(
                 item.unitPriceResult.effectiveUnitPrice,
                 item.unitPriceResult.standardUnit
@@ -527,15 +540,15 @@ private fun ShelfOverlayLayer(
             val suffix = item.historicalDelta?.deltaLabel ?: item.verdictReason
 
             Surface(
-                color = container.copy(alpha = 0.92f),
-                shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(1.dp, accent.copy(alpha = 0.75f)),
-                shadowElevation = 4.dp,
+                color = LightSurface.copy(alpha = 0.96f),
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.5.dp, accent),
+                shadowElevation = 6.dp,
                 modifier = Modifier
                     .offset { IntOffset(pillX, pillY) }
                     .defaultMinSize(minHeight = 48.dp)
                     .widthIn(max = 264.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .clickable { onItemClick(item) }
                     .testTag("hud_pill_${item.trackingId}")
             ) {
@@ -546,7 +559,7 @@ private fun ShelfOverlayLayer(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(8.dp)
+                            .size(10.dp)
                             .clip(CircleShape)
                             .background(accent)
                     )
@@ -554,14 +567,14 @@ private fun ShelfOverlayLayer(
                         Text(
                             text = item.parsed.productName,
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = DarkTextPrimary,
+                            color = InkPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = "$unitFormatted • $suffix",
                             style = MaterialTheme.typography.labelMedium,
-                            color = accent,
+                            color = textAccent,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -569,7 +582,7 @@ private fun ShelfOverlayLayer(
                             Text(
                                 text = "Contém ${item.forbiddenHits.joinToString(", ")}",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = TrapCrimson,
+                                color = TrapOnText,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -587,27 +600,22 @@ private fun QrReticleOverlay(modifier: Modifier = Modifier) {
         val boxSize = size.minDimension * 0.58f
         val left = (size.width - boxSize) / 2f
         val top = (size.height - boxSize) / 2.2f
-        val cornerLen = 42f
+        val cornerLen = 44f
         val strokeWidth = 6f
 
         drawRoundRect(
-            color = ScannerCyan.copy(alpha = 0.06f),
+            color = ScannerCyan.copy(alpha = 0.08f),
             topLeft = Offset(left, top),
             size = Size(boxSize, boxSize),
             cornerRadius = CornerRadius(24f, 24f)
         )
-        // Clean corner brackets
         val corners = listOf(
-            // Top-left
             Offset(left, top + cornerLen) to Offset(left, top),
             Offset(left, top) to Offset(left + cornerLen, top),
-            // Top-right
             Offset(left + boxSize - cornerLen, top) to Offset(left + boxSize, top),
             Offset(left + boxSize, top) to Offset(left + boxSize, top + cornerLen),
-            // Bottom-left
             Offset(left, top + boxSize - cornerLen) to Offset(left, top + boxSize),
             Offset(left, top + boxSize) to Offset(left + cornerLen, top + boxSize),
-            // Bottom-right
             Offset(left + boxSize - cornerLen, top + boxSize) to Offset(left + boxSize, top + boxSize),
             Offset(left + boxSize, top + boxSize - cornerLen) to Offset(left + boxSize, top + boxSize)
         )
@@ -633,9 +641,10 @@ private fun TopHudPill(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        color = HudSlateSurface.copy(alpha = 0.84f),
+        color = LightSurface.copy(alpha = 0.94f),
         shape = RoundedCornerShape(50),
-        border = BorderStroke(0.5.dp, HudHairline),
+        border = BorderStroke(1.dp, LightHairline),
+        shadowElevation = 4.dp,
         modifier = modifier.widthIn(max = 520.dp)
     ) {
         Row(
@@ -647,14 +656,14 @@ private fun TopHudPill(
         ) {
             Box(
                 modifier = Modifier
-                    .size(8.dp)
+                    .size(9.dp)
                     .clip(CircleShape)
                     .background(BestValueEmerald)
             )
             Text(
                 text = storeName,
                 style = MaterialTheme.typography.titleMedium,
-                color = DarkTextPrimary,
+                color = InkPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
@@ -667,7 +676,7 @@ private fun TopHudPill(
                     Text(
                         text = "$visibleCount",
                         style = MaterialTheme.typography.labelMedium,
-                        color = BestValueEmerald,
+                        color = BestValueOnText,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                     )
                 }
@@ -709,9 +718,9 @@ private fun FloatingModeSwitcher(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        color = HudSlateSurface.copy(alpha = 0.88f),
+        color = LightSurface.copy(alpha = 0.96f),
         shape = RoundedCornerShape(50),
-        border = BorderStroke(0.5.dp, HudHairline),
+        border = BorderStroke(1.dp, LightHairline),
         shadowElevation = 6.dp,
         modifier = modifier.fillMaxWidth()
     ) {
@@ -725,7 +734,8 @@ private fun FloatingModeSwitcher(
                 selected = currentMode == HudScanMode.SHELF_HUD,
                 label = "Prateleira",
                 icon = Icons.Filled.CenterFocusStrong,
-                accent = BestValueEmerald,
+                selectedContainer = BestValueContainer,
+                selectedContent = BestValueOnText,
                 onClick = { onModeSelected(HudScanMode.SHELF_HUD) },
                 modifier = Modifier
                     .weight(1f)
@@ -735,7 +745,8 @@ private fun FloatingModeSwitcher(
                 selected = currentMode == HudScanMode.NFCE_QR,
                 label = "QR NFC-e",
                 icon = Icons.Filled.QrCodeScanner,
-                accent = ScannerCyan,
+                selectedContainer = ScannerCyanContainer,
+                selectedContent = ScannerCyanOnText,
                 onClick = { onModeSelected(HudScanMode.NFCE_QR) },
                 modifier = Modifier
                     .weight(1f)
@@ -745,7 +756,8 @@ private fun FloatingModeSwitcher(
                 selected = currentMode == HudScanMode.QUICK_CART,
                 label = if (cartCount > 0) BrlFormatter.formatCurrency(cartTotalBrl) else "Carrinho",
                 icon = Icons.Filled.ShoppingCart,
-                accent = AverageAmber,
+                selectedContainer = AverageContainer,
+                selectedContent = AverageOnText,
                 onClick = { onModeSelected(HudScanMode.QUICK_CART) },
                 modifier = Modifier
                     .weight(1f)
@@ -760,16 +772,17 @@ private fun ModePillButton(
     selected: Boolean,
     label: String,
     icon: ImageVector,
-    accent: Color,
+    selectedContainer: Color,
+    selectedContent: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val bg by animateColorAsState(
-        targetValue = if (selected) accent.copy(alpha = 0.16f) else Color.Transparent,
+        targetValue = if (selected) selectedContainer else Color.Transparent,
         label = "mode_pill_bg"
     )
     val fg by animateColorAsState(
-        targetValue = if (selected) accent else DarkTextSecondary,
+        targetValue = if (selected) selectedContent else InkSecondary,
         label = "mode_pill_fg"
     )
     Row(
@@ -811,9 +824,10 @@ private fun QuickCartPanel(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        color = HudSlateSurface.copy(alpha = 0.94f),
-        border = BorderStroke(0.5.dp, if (isOverBudget) TrapCrimson else HudHairline),
+        color = LightSurface.copy(alpha = 0.97f),
+        border = BorderStroke(1.dp, if (isOverBudget) TrapCrimson else LightHairline),
         shape = RoundedCornerShape(22.dp),
+        shadowElevation = 6.dp,
         modifier = modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -825,12 +839,12 @@ private fun QuickCartPanel(
                     Text(
                         text = BrlFormatter.formatCurrency(totalBrl),
                         style = MaterialTheme.typography.titleLarge,
-                        color = if (isOverBudget) TrapCrimson else DarkTextPrimary
+                        color = if (isOverBudget) TrapOnText else InkPrimary
                     )
                     Text(
                         text = "Limite ${BrlFormatter.formatCurrency(maxBudgetBrl)}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = DarkTextSecondary
+                        color = InkSecondary
                     )
                 }
                 if (items.isNotEmpty()) {
@@ -838,7 +852,7 @@ private fun QuickCartPanel(
                         Icon(
                             imageVector = Icons.Filled.DeleteOutline,
                             contentDescription = "Limpar carrinho",
-                            tint = DarkTextSecondary,
+                            tint = InkSecondary,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -850,10 +864,10 @@ private fun QuickCartPanel(
             LinearProgressIndicator(
                 progress = { progress },
                 color = if (isOverBudget) TrapCrimson else BestValueEmerald,
-                trackColor = HudSlateElevated,
+                trackColor = LightSurfaceElevated,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(5.dp)
+                    .height(6.dp)
                     .clip(RoundedCornerShape(4.dp))
             )
 
@@ -863,7 +877,7 @@ private fun QuickCartPanel(
                 Text(
                     text = "Toque nas etiquetas na tela para somar itens.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = DarkTextSecondary
+                    color = InkSecondary
                 )
             } else {
                 LazyColumn(
@@ -880,39 +894,39 @@ private fun QuickCartPanel(
                                 Text(
                                     text = item.productName,
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = DarkTextPrimary,
+                                    color = InkPrimary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = "${BrlFormatter.formatCurrency(item.effectivePrice)} • ${item.unitPriceFormatted}",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = DarkTextSecondary
+                                    color = InkSecondary
                                 )
                             }
                             IconButton(onClick = { onDecrement(item.id) }) {
                                 Icon(
                                     imageVector = Icons.Filled.Remove,
                                     contentDescription = "Diminuir quantidade",
-                                    tint = DarkTextPrimary,
+                                    tint = InkPrimary,
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
                             Text(
                                 text = "${item.quantity}",
                                 style = MaterialTheme.typography.labelLarge,
-                                color = DarkTextPrimary
+                                color = InkPrimary
                             )
                             IconButton(onClick = { onIncrement(item.id) }) {
                                 Icon(
                                     imageVector = Icons.Filled.Add,
                                     contentDescription = "Aumentar quantidade",
-                                    tint = BestValueEmerald,
+                                    tint = BestValueOnText,
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
                         }
-                        HorizontalDivider(thickness = 0.5.dp, color = HudHairline)
+                        HorizontalDivider(thickness = 0.5.dp, color = LightHairline)
                     }
                 }
             }
@@ -938,9 +952,10 @@ private fun CameraPermissionPrompt(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Card(
-            colors = CardDefaults.cardColors(containerColor = HudSlateSurface),
-            shape = RoundedCornerShape(24.dp),
-            border = BorderStroke(0.5.dp, HudHairline),
+            colors = CardDefaults.cardColors(containerColor = LightSurface),
+            shape = RoundedCornerShape(26.dp),
+            border = BorderStroke(1.dp, LightHairline),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
             modifier = Modifier.widthIn(max = 440.dp)
         ) {
             Column(
@@ -962,18 +977,18 @@ private fun CameraPermissionPrompt(
                 Text(
                     text = stringResource(R.string.camera_permission_title),
                     style = MaterialTheme.typography.titleLarge,
-                    color = DarkTextPrimary
+                    color = InkPrimary
                 )
                 Text(
                     text = stringResource(R.string.camera_permission_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = DarkTextSecondary
+                    color = InkSecondary
                 )
                 Button(
                     onClick = onRequestCamera,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = BestValueEmerald,
-                        contentColor = HudObsidian
+                        contentColor = Color.White
                     ),
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier
@@ -993,7 +1008,7 @@ private fun CameraPermissionPrompt(
                     onClick = onManualLabel,
                     modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                 ) {
-                    Text("Avaliar etiqueta por texto", color = ScannerCyan)
+                    Text("Avaliar etiqueta por texto", color = ScannerCyanOnText)
                 }
             }
         }
@@ -1008,14 +1023,14 @@ private fun ManualLabelInputDialog(
     var text by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = HudSlateSurface,
-        title = { Text("Avaliar Etiqueta", color = DarkTextPrimary) },
+        containerColor = LightSurface,
+        title = { Text("Avaliar Etiqueta", color = InkPrimary) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     text = "Cole ou digite o texto da etiqueta da gôndola:",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = DarkTextSecondary
+                    color = InkSecondary
                 )
                 OutlinedTextField(
                     value = text,
@@ -1036,7 +1051,7 @@ private fun ManualLabelInputDialog(
                 enabled = text.isNotBlank(),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = BestValueEmerald,
-                    contentColor = HudObsidian
+                    contentColor = Color.White
                 ),
                 modifier = Modifier.testTag("manual_label_submit")
             ) {
@@ -1045,20 +1060,20 @@ private fun ManualLabelInputDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancelar", color = DarkTextSecondary)
+                Text("Cancelar", color = InkSecondary)
             }
         }
     )
 }
 
-private fun verdictAccentColor(verdict: ShelfVerdict): Color = when (verdict) {
+private fun verdictVividColor(verdict: ShelfVerdict): Color = when (verdict) {
     ShelfVerdict.BEST_VALUE -> BestValueEmerald
     ShelfVerdict.AVERAGE, ShelfVerdict.NEEDS_CONFIRMATION -> AverageAmber
     ShelfVerdict.TRAP_OR_EXPENSIVE -> TrapCrimson
 }
 
-private fun verdictContainerColor(verdict: ShelfVerdict): Color = when (verdict) {
-    ShelfVerdict.BEST_VALUE -> BestValueContainer
-    ShelfVerdict.AVERAGE, ShelfVerdict.NEEDS_CONFIRMATION -> AverageContainer
-    ShelfVerdict.TRAP_OR_EXPENSIVE -> TrapContainer
+private fun verdictOnTextColor(verdict: ShelfVerdict): Color = when (verdict) {
+    ShelfVerdict.BEST_VALUE -> BestValueOnText
+    ShelfVerdict.AVERAGE, ShelfVerdict.NEEDS_CONFIRMATION -> AverageOnText
+    ShelfVerdict.TRAP_OR_EXPENSIVE -> TrapOnText
 }

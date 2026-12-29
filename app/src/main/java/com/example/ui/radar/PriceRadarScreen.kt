@@ -25,10 +25,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Storefront
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -60,15 +60,21 @@ import com.example.R
 import com.example.data.local.dao.PriceRecordWithDetails
 import com.example.domain.model.BrlFormatter
 import com.example.domain.model.NormalizedUnit
-import com.example.ui.theme.AverageAmber
+import com.example.ui.theme.AverageContainer
+import com.example.ui.theme.AverageOnText
+import com.example.ui.theme.BestValueContainer
 import com.example.ui.theme.BestValueEmerald
-import com.example.ui.theme.DarkTextPrimary
-import com.example.ui.theme.DarkTextSecondary
-import com.example.ui.theme.HudHairline
-import com.example.ui.theme.HudSlateElevated
-import com.example.ui.theme.HudSlateSurface
+import com.example.ui.theme.BestValueOnText
+import com.example.ui.theme.InkPrimary
+import com.example.ui.theme.InkSecondary
+import com.example.ui.theme.LightHairline
+import com.example.ui.theme.LightSurface
+import com.example.ui.theme.LightSurfaceElevated
 import com.example.ui.theme.ScannerCyan
-import com.example.ui.theme.TrapCrimson
+import com.example.ui.theme.ScannerCyanContainer
+import com.example.ui.theme.ScannerCyanOnText
+import com.example.ui.theme.TrapContainer
+import com.example.ui.theme.TrapOnText
 import org.koin.androidx.compose.koinViewModel
 import kotlin.math.roundToInt
 
@@ -102,20 +108,20 @@ fun PriceRadarScreen(
                     Text(
                         text = "Radar de Preços",
                         style = MaterialTheme.typography.headlineSmall,
-                        color = DarkTextPrimary
+                        color = InkPrimary
                     )
                     Text(
                         text = "${uiState.products.size} produto(s) • ${uiState.stores.size} mercado(s)",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = DarkTextSecondary
+                        color = InkSecondary
                     )
                 }
 
                 FilledTonalButton(
                     onClick = viewModel::triggerSyncNow,
                     colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = HudSlateElevated,
-                        contentColor = ScannerCyan
+                        containerColor = ScannerCyanContainer,
+                        contentColor = ScannerCyanOnText
                     ),
                     shape = RoundedCornerShape(50),
                     modifier = Modifier
@@ -132,31 +138,38 @@ fun PriceRadarScreen(
                 }
             }
 
-            TextField(
-                value = uiState.searchQuery,
-                onValueChange = viewModel::onSearchQueryChanged,
-                placeholder = { Text(stringResource(R.string.radar_search_hint), color = DarkTextSecondary) },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Filled.Search,
-                        contentDescription = null,
-                        tint = DarkTextSecondary
-                    )
-                },
-                singleLine = true,
+            Surface(
                 shape = RoundedCornerShape(50),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = HudSlateSurface,
-                    unfocusedContainerColor = HudSlateSurface,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                    focusedTextColor = DarkTextPrimary,
-                    unfocusedTextColor = DarkTextPrimary
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("radar_search_input")
-            )
+                color = LightSurface,
+                border = BorderStroke(1.dp, LightHairline),
+                shadowElevation = 1.dp,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                TextField(
+                    value = uiState.searchQuery,
+                    onValueChange = viewModel::onSearchQueryChanged,
+                    placeholder = { Text(stringResource(R.string.radar_search_hint), color = InkSecondary) },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Filled.Search,
+                            contentDescription = null,
+                            tint = ScannerCyan
+                        )
+                    },
+                    singleLine = true,
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        focusedTextColor = InkPrimary,
+                        unfocusedTextColor = InkPrimary
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("radar_search_input")
+                )
+            }
 
             if (uiState.products.isEmpty()) {
                 RadarEmptyState(modifier = Modifier.fillMaxWidth())
@@ -196,8 +209,9 @@ private fun SelectedProductChartCard(selected: ProductSummary) {
         .sortedBy { it.unitPrice }
 
     Card(
-        colors = CardDefaults.cardColors(containerColor = HudSlateSurface),
-        border = BorderStroke(0.5.dp, HudHairline),
+        colors = CardDefaults.cardColors(containerColor = LightSurface),
+        border = BorderStroke(1.dp, LightHairline),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         shape = RoundedCornerShape(22.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -214,21 +228,27 @@ private fun SelectedProductChartCard(selected: ProductSummary) {
                     Text(
                         text = selected.productName,
                         style = MaterialTheme.typography.titleLarge,
-                        color = DarkTextPrimary,
+                        color = InkPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = selected.category,
                         style = MaterialTheme.typography.labelSmall,
-                        color = DarkTextSecondary
+                        color = ScannerCyanOnText
                     )
                 }
-                Text(
-                    text = BrlFormatter.formatUnitPrice(selected.latestUnitPrice, unit),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = BestValueEmerald
-                )
+                Surface(
+                    color = BestValueContainer,
+                    shape = RoundedCornerShape(50)
+                ) {
+                    Text(
+                        text = BrlFormatter.formatUnitPrice(selected.latestUnitPrice, unit),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = BestValueOnText,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
             }
 
             PriceHistoryLineChart(
@@ -240,11 +260,11 @@ private fun SelectedProductChartCard(selected: ProductSummary) {
             )
 
             if (byStore.isNotEmpty()) {
-                HorizontalDivider(thickness = 0.5.dp, color = HudHairline)
+                HorizontalDivider(thickness = 0.5.dp, color = LightHairline)
                 Text(
                     text = "Mercados próximos",
                     style = MaterialTheme.typography.labelMedium,
-                    color = DarkTextSecondary
+                    color = InkSecondary
                 )
                 byStore.forEachIndexed { idx, rec ->
                     Row(
@@ -260,13 +280,13 @@ private fun SelectedProductChartCard(selected: ProductSummary) {
                             Icon(
                                 imageVector = Icons.Filled.Storefront,
                                 contentDescription = null,
-                                tint = if (idx == 0) BestValueEmerald else DarkTextSecondary,
+                                tint = if (idx == 0) BestValueEmerald else InkSecondary,
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
                                 text = rec.storeName,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = DarkTextPrimary,
+                                color = InkPrimary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -276,7 +296,7 @@ private fun SelectedProductChartCard(selected: ProductSummary) {
                                 BrlFormatter.formatShortDate(rec.timestamp)
                             }",
                             style = MaterialTheme.typography.labelMedium,
-                            color = if (idx == 0) BestValueEmerald else DarkTextSecondary
+                            color = if (idx == 0) BestValueOnText else InkSecondary
                         )
                     }
                 }
@@ -309,7 +329,7 @@ private fun PriceHistoryLineChart(
                 for (i in 0..2) {
                     val y = pad + (h / 2f) * i
                     drawLine(
-                        color = Color.White.copy(alpha = 0.05f),
+                        color = LightHairline,
                         start = Offset(pad, y),
                         end = Offset(pad + w, y),
                         strokeWidth = 1.5f
@@ -319,7 +339,7 @@ private fun PriceHistoryLineChart(
                 if (points.size == 1) {
                     drawCircle(
                         color = BestValueEmerald,
-                        radius = 7f,
+                        radius = 8f,
                         center = Offset(size.width / 2f, size.height / 2f)
                     )
                 } else if (points.size >= 2) {
@@ -347,7 +367,7 @@ private fun PriceHistoryLineChart(
                     drawPath(
                         path = fillPath,
                         brush = Brush.verticalGradient(
-                            colors = listOf(ScannerCyan.copy(alpha = 0.22f), Color.Transparent),
+                            colors = listOf(ScannerCyan.copy(alpha = 0.24f), Color.Transparent),
                             startY = pad,
                             endY = pad + h
                         )
@@ -355,7 +375,7 @@ private fun PriceHistoryLineChart(
                     drawPath(
                         path = linePath,
                         color = ScannerCyan,
-                        style = Stroke(width = 4.5f, cap = StrokeCap.Round)
+                        style = Stroke(width = 5f, cap = StrokeCap.Round)
                     )
                     points.forEachIndexed { index, value ->
                         val x = pad + index * stepX
@@ -363,7 +383,7 @@ private fun PriceHistoryLineChart(
                         val y = pad + h - (normY * h)
                         drawCircle(
                             color = if (value <= minVal + 0.01) BestValueEmerald else ScannerCyan,
-                            radius = 6f,
+                            radius = 7f,
                             center = Offset(x, y)
                         )
                     }
@@ -377,12 +397,12 @@ private fun PriceHistoryLineChart(
             Text(
                 text = "Mín ${BrlFormatter.formatUnitPrice(minVal, unit)}",
                 style = MaterialTheme.typography.labelSmall,
-                color = BestValueEmerald
+                color = BestValueOnText
             )
             Text(
                 text = "Máx ${BrlFormatter.formatUnitPrice(maxVal, unit)}",
                 style = MaterialTheme.typography.labelSmall,
-                color = DarkTextSecondary
+                color = InkSecondary
             )
         }
     }
@@ -395,21 +415,22 @@ private fun ProductRadarCard(
     onClick: () -> Unit
 ) {
     val unit = NormalizedUnit.fromRaw(product.standardUnit)
-    val deltaColor = when {
-        product.deltaPercent == null -> ScannerCyan
-        product.deltaPercent <= -1.0 -> BestValueEmerald
-        product.deltaPercent >= 5.0 -> TrapCrimson
-        else -> AverageAmber
+    val (badgeBg, badgeFg) = when {
+        product.deltaPercent == null -> ScannerCyanContainer to ScannerCyanOnText
+        product.deltaPercent <= -1.0 -> BestValueContainer to BestValueOnText
+        product.deltaPercent >= 5.0 -> TrapContainer to TrapOnText
+        else -> AverageContainer to AverageOnText
     }
 
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) HudSlateElevated else HudSlateSurface
+            containerColor = if (isSelected) LightSurfaceElevated else LightSurface
         ),
         border = BorderStroke(
-            0.5.dp,
-            if (isSelected) BestValueEmerald.copy(alpha = 0.5f) else HudHairline
+            width = if (isSelected) 1.5.dp else 1.dp,
+            color = if (isSelected) BestValueEmerald else LightHairline
         ),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 2.dp else 0.dp),
         shape = RoundedCornerShape(18.dp),
         modifier = Modifier
             .fillMaxWidth()
@@ -429,14 +450,14 @@ private fun ProductRadarCard(
                 Text(
                     text = product.productName,
                     style = MaterialTheme.typography.titleMedium,
-                    color = DarkTextPrimary,
+                    color = InkPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = "${product.latestStoreName} • ${BrlFormatter.formatCurrency(product.latestPrice)}",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = DarkTextSecondary,
+                    color = InkSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -446,21 +467,21 @@ private fun ProductRadarCard(
                 Text(
                     text = BrlFormatter.formatUnitPrice(product.latestUnitPrice, unit),
                     style = MaterialTheme.typography.labelLarge,
-                    color = DarkTextPrimary
+                    color = InkPrimary
                 )
                 val deltaText = product.deltaPercent?.let { d ->
                     val sign = if (d >= 0) "+" else ""
                     "$sign${d.roundToInt()}%"
                 } ?: "${product.history.size} reg."
                 Surface(
-                    color = deltaColor.copy(alpha = 0.14f),
+                    color = badgeBg,
                     shape = RoundedCornerShape(50)
                 ) {
                     Text(
                         text = deltaText,
                         style = MaterialTheme.typography.labelSmall,
-                        color = deltaColor,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                        color = badgeFg,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                     )
                 }
             }
@@ -477,9 +498,10 @@ private fun RadarEmptyState(modifier: Modifier = Modifier) {
     }
 
     Card(
-        colors = CardDefaults.cardColors(containerColor = HudSlateSurface),
-        shape = RoundedCornerShape(22.dp),
-        border = BorderStroke(0.5.dp, HudHairline),
+        colors = CardDefaults.cardColors(containerColor = LightSurface),
+        shape = RoundedCornerShape(24.dp),
+        border = BorderStroke(1.dp, LightHairline),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = modifier
     ) {
         Column(
@@ -501,12 +523,12 @@ private fun RadarEmptyState(modifier: Modifier = Modifier) {
             Text(
                 text = stringResource(R.string.radar_empty_title),
                 style = MaterialTheme.typography.titleLarge,
-                color = DarkTextPrimary
+                color = InkPrimary
             )
             Text(
                 text = stringResource(R.string.radar_empty_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
-                color = DarkTextSecondary
+                color = InkSecondary
             )
         }
     }

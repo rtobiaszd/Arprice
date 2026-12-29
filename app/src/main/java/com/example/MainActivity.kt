@@ -1,10 +1,13 @@
 package com.example
 
+import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,16 +22,21 @@ import androidx.compose.material.icons.outlined.CenterFocusStrong
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -48,16 +56,29 @@ import com.example.ui.nfce.NfceImportScreen
 import com.example.ui.radar.PriceRadarScreen
 import com.example.ui.rules.GuardrailsConfigScreen
 import com.example.ui.scanner.ScannerScreen
-import com.example.ui.theme.HudObsidian
-import com.example.ui.theme.HudSlateSurface
+import com.example.ui.theme.BestValueContainer
+import com.example.ui.theme.BestValueOnText
+import com.example.ui.theme.InkPrimary
+import com.example.ui.theme.InkSecondary
+import com.example.ui.theme.LightCanvas
+import com.example.ui.theme.LightHairline
 import com.example.ui.theme.PrecosAoVivoTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(
+                AndroidColor.TRANSPARENT,
+                AndroidColor.TRANSPARENT
+            ),
+            navigationBarStyle = SystemBarStyle.light(
+                AndroidColor.TRANSPARENT,
+                AndroidColor.TRANSPARENT
+            )
+        )
         setContent {
-            PrecosAoVivoTheme(darkTheme = true, dynamicColor = false) {
+            PrecosAoVivoTheme(darkTheme = false, dynamicColor = false) {
                 PrecosAoVivoRoot()
             }
         }
@@ -128,17 +149,17 @@ fun PrecosAoVivoRoot() {
         val useNavigationRail = maxWidth >= 600.dp
 
         Scaffold(
-            containerColor = HudObsidian,
+            containerColor = LightCanvas,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             bottomBar = {
                 if (!useNavigationRail) {
-                    androidx.compose.foundation.layout.Column {
-                        androidx.compose.material3.HorizontalDivider(
+                    Column {
+                        HorizontalDivider(
                             thickness = 0.5.dp,
-                            color = com.example.ui.theme.HudHairline
+                            color = LightHairline
                         )
                         NavigationBar(
-                            containerColor = HudSlateSurface,
+                            containerColor = Color.White,
                             tonalElevation = 0.dp
                         ) {
                             tabs.forEach { tab ->
@@ -153,12 +174,12 @@ fun PrecosAoVivoRoot() {
                                         )
                                     },
                                     label = { Text(stringResource(tab.labelRes)) },
-                                    colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
-                                        selectedIconColor = com.example.ui.theme.BestValueEmerald,
-                                        selectedTextColor = com.example.ui.theme.DarkTextPrimary,
-                                        indicatorColor = com.example.ui.theme.BestValueContainer,
-                                        unselectedIconColor = com.example.ui.theme.DarkTextSecondary,
-                                        unselectedTextColor = com.example.ui.theme.DarkTextSecondary
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = BestValueOnText,
+                                        selectedTextColor = InkPrimary,
+                                        indicatorColor = BestValueContainer,
+                                        unselectedIconColor = InkSecondary,
+                                        unselectedTextColor = InkSecondary
                                     ),
                                     modifier = Modifier.testTag(tab.testTag)
                                 )
@@ -175,7 +196,7 @@ fun PrecosAoVivoRoot() {
             ) {
                 if (useNavigationRail) {
                     NavigationRail(
-                        containerColor = HudSlateSurface,
+                        containerColor = Color.White,
                         modifier = Modifier.statusBarsPadding()
                     ) {
                         tabs.forEach { tab ->
@@ -190,6 +211,13 @@ fun PrecosAoVivoRoot() {
                                     )
                                 },
                                 label = { Text(stringResource(tab.labelRes)) },
+                                colors = NavigationRailItemDefaults.colors(
+                                    selectedIconColor = BestValueOnText,
+                                    selectedTextColor = InkPrimary,
+                                    indicatorColor = BestValueContainer,
+                                    unselectedIconColor = InkSecondary,
+                                    unselectedTextColor = InkSecondary
+                                ),
                                 modifier = Modifier.testTag(tab.testTag)
                             )
                         }
