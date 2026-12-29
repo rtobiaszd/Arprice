@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">Preços ao Vivo</string>
+    <string name="nav_hud">HUD</string>
+    <string name="nav_radar">Radar</string>
+    <string name="nav_nfce">NFC-e</string>
+    <string name="nav_rules">Regras</string>
+    <string name="hud_mode_shelf">Modo Prateleira</string>
+    <string name="hud_mode_qr">QR NFC-e</string>
+    <string name="hud_mode_cart">Carrinho</string>
+    <string name="camera_permission_title">Visor HUD Precisa da Câmera</string>
+    <string name="camera_permission_subtitle">Aponte para etiquetas de preço na gôndola para comparar R$/kg, R$/L e detectar ofertas falsas 100% offline.</string>
+    <string name="camera_permission_cta">Ativar Câmera HUD</string>
+    <string name="radar_search_hint">Buscar produto ou marca…</string>
+    <string name="radar_empty_title">Radar de Preços Vazio</string>
+    <string name="radar_empty_subtitle">Escaneie etiquetas no visor HUD ou importe uma NFC-e para acompanhar o histórico e comparar mercados.</string>
+    <string name="nfce_scan_title">Importar NFC-e via QR Code</string>
+    <string name="nfce_manual_hint">Cole a URL da SEFAZ ou chave de acesso…</string>
+    <string name="rules_title">Guardrails Pessoais</string>
+</resources>

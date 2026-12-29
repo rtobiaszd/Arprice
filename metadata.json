@@ -1,0 +1,6 @@
+{
+  "name": "Preços ao Vivo",
+  "description": "Visor HUD em tempo real para gôndolas de supermercado com OCR offline, cálculo de preço por unidade (R$/kg, R$/L), histórico local Room e importação de NFC-e.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
